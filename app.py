@@ -1,23 +1,20 @@
 import json
 import streamlit as st
-from cv_parser import load_model_and_tokenizer, parse_cv_from_upload
+from cv_parser import parse_cv_from_upload
 
 st.set_page_config(page_title="CV Extractor", layout="wide")
-st.title("CV Parser (Mistral-Nemo)")
+st.title("CV Parser")
 
-
-@st.cache_resource
-def get_model():
-    return load_model_and_tokenizer()
-
+hf_token = st.secrets.get("HF_TOKEN", "")
+if not hf_token:
+    st.warning("أضيفي HF_TOKEN في Streamlit Secrets عشان الاستخراج يشتغل.")
 
 uploaded_file = st.file_uploader("ارفع ملف CV بصيغة PDF", type=["pdf"])
 max_new_tokens = st.slider("max_new_tokens", 200, 2000, 1000, 100)
 
-if uploaded_file and st.button("استخراج البيانات"):
-    with st.spinner("جاري تحميل الموديل/تحليل الملف..."):
-        tokenizer, model = get_model()
-        result = parse_cv_from_upload(uploaded_file, tokenizer, model, max_new_tokens)
+if uploaded_file and hf_token and st.button("استخراج البيانات"):
+    with st.spinner("جاري تحليل الملف..."):
+        result = parse_cv_from_upload(uploaded_file, hf_token=hf_token, max_new_tokens=max_new_tokens)
 
     if result["parsed_data"] is not None:
         st.success("تم الاستخراج بنجاح")
