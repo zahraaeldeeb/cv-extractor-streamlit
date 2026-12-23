@@ -6,8 +6,7 @@ from langchain_classic.output_parsers import ResponseSchema, StructuredOutputPar
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.prompts import PromptTemplate
 
-MODEL_NAME = "mistralai/Mistral-Nemo-Instruct-2407"
-
+MODEL_NAME = "Qwen/Qwen2.5-7B-Instruct"
 SCHEMAS = [
     ResponseSchema(name="full name", description="full name (string)"),
     ResponseSchema(name="email", description="email (string)"),
