@@ -5,9 +5,9 @@ from cv_parser import parse_cv_from_upload
 st.set_page_config(page_title="CV Extractor", layout="wide")
 st.title("CV Parser")
 
-hf_token = st.secrets.get("HF_TOKEN", "")
+hf_token = st.secrets.get("GEMINI_API_KEY", "")
 if not hf_token:
-    st.warning("أضيفي HF_TOKEN في Streamlit Secrets عشان الاستخراج يشتغل.")
+    st.warning("أضيفي GEMINI_API_KEY في Streamlit Secrets عشان الاستخراج يشتغل.")
 
 uploaded_file = st.file_uploader("ارفع ملف CV بصيغة PDF", type=["pdf"])
 max_new_tokens = st.slider("max_new_tokens", 200, 2000, 1000, 100)
