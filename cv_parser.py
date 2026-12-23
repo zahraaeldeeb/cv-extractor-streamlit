@@ -1,11 +1,10 @@
 import os
 import re
 import tempfile
-import torch
+from huggingface_hub import InferenceClient
 from langchain_classic.output_parsers import ResponseSchema, StructuredOutputParser
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.prompts import PromptTemplate
-from transformers import AutoModelForCausalLM, AutoTokenizer
 
 MODEL_NAME = "mistralai/Mistral-Nemo-Instruct-2407"
 
@@ -49,46 +48,26 @@ Resume:
 """
 
 
-def load_model_and_tokenizer(model_name: str = MODEL_NAME):
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = AutoModelForCausalLM.from_pretrained(
-        model_name,
-        torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
-        device_map="auto",
-    )
-    return tokenizer, model
-
-
-def extract_text_from_path(pdf_path: str) -> str:
-    pages = PyPDFLoader(pdf_path).load()
-    return "\n".join(p.page_content for p in pages)
-
-
 def extract_text_from_upload(uploaded_file) -> str:
     with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
         tmp.write(uploaded_file.getvalue())
         tmp_path = tmp.name
     try:
-        return extract_text_from_path(tmp_path)
+        pages = PyPDFLoader(tmp_path).load()
+        return "\n".join(p.page_content for p in pages)
     finally:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
 
 
-def generate_text(prompt: str, tokenizer, model, max_new_tokens: int = 1000) -> str:
-    inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
-    input_len = inputs["input_ids"].shape[1]
-
-    outputs = model.generate(
-        **inputs,
-        max_new_tokens=max_new_tokens,
-        do_sample=True,
-        top_k=50,
-        top_p=0.95,
+def generate_text_api(prompt: str, hf_token: str, max_new_tokens: int = 1000) -> str:
+    client = InferenceClient(model=MODEL_NAME, token=hf_token)
+    response = client.chat_completion(
+        messages=[{"role": "user", "content": prompt}],
+        max_tokens=max_new_tokens,
         temperature=0.7,
     )
-    gen_tokens = outputs[0][input_len:]
-    return tokenizer.decode(gen_tokens, skip_special_tokens=True)
+    return response.choices[0].message.content or ""
 
 
 def extract_json_block(text: str):
@@ -101,7 +80,7 @@ def extract_json_block(text: str):
     return None
 
 
-def parse_cv_from_upload(uploaded_file, tokenizer, model, max_new_tokens: int = 1000):
+def parse_cv_from_upload(uploaded_file, hf_token: str, max_new_tokens: int = 1000):
     user_input = extract_text_from_upload(uploaded_file)
     prompt = PromptTemplate(
         template=CV_EXTRACTION_TEMPLATE,
@@ -111,7 +90,7 @@ def parse_cv_from_upload(uploaded_file, tokenizer, model, max_new_tokens: int = 
         format_instructions=FORMAT_INSTRUCTIONS,
     )
 
-    raw_response = generate_text(prompt, tokenizer, model, max_new_tokens=max_new_tokens)
+    raw_response = generate_text_api(prompt, hf_token=hf_token, max_new_tokens=max_new_tokens)
     json_block = extract_json_block(raw_response)
 
     parsed_data = None
