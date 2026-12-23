@@ -3,4 +3,4 @@ pypdf
 langchain-core
 langchain-community
 langchain-classic
-huggingface_hub
+google-genai
