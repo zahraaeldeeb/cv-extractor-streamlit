@@ -58,15 +58,19 @@ def extract_text_from_upload(uploaded_file) -> str:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
 
+from google import genai
 
-def generate_text_api(prompt: str, hf_token: str, max_new_tokens: int = 1000) -> str:
-    client = InferenceClient(model=MODEL_NAME, token=hf_token)
-    response = client.chat_completion(
-        messages=[{"role": "user", "content": prompt}],
-        max_tokens=max_new_tokens,
-        temperature=0.7,
+def generate_text_api(prompt: str, api_key: str, max_new_tokens: int = 1000) -> str:
+    client = genai.Client(api_key=api_key.strip())
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt[:12000],
+        config={
+            "max_output_tokens": min(int(max_new_tokens), 1024),
+            "temperature": 0.2,
+        },
     )
-    return response.choices[0].message.content or ""
+    return response.text or ""
 
 
 def extract_json_block(text: str):
