@@ -6,8 +6,7 @@ from langchain_classic.output_parsers import ResponseSchema, StructuredOutputPar
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.prompts import PromptTemplate
 
-GEMINI_MODEL = "gemini-2.5-flash"
-
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 SCHEMAS = [
     ResponseSchema(name="full name", description="full name (string)"),
     ResponseSchema(name="email", description="email (string)"),
