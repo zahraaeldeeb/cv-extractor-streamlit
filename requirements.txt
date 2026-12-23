@@ -1,0 +1,9 @@
+streamlit
+torch
+transformers==4.52.4
+accelerate
+bitsandbytes
+pypdf
+langchain-core
+langchain-community
+langchain-classic

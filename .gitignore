@@ -1,0 +1,34 @@
+# Byte-compiled / virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv/
+*.egg-info/
+
+# Streamlit secrets & local config
+.streamlit/secrets.toml
+
+# Model caches / weights / datasets
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.gguf
+huggingface_cache/
+.cache/
+
+# Uploaded / sample resumes (avoid leaking personal data)
+*.pdf
+!sample_cv.pdf
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
