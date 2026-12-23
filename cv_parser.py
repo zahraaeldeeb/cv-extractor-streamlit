@@ -1,12 +1,13 @@
 import os
 import re
 import tempfile
-from huggingface_hub import InferenceClient
+from google import genai
 from langchain_classic.output_parsers import ResponseSchema, StructuredOutputParser
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.prompts import PromptTemplate
 
-MODEL_NAME = "Qwen/Qwen2.5-7B-Instruct"
+GEMINI_MODEL = "gemini-2.5-flash"
+
 SCHEMAS = [
     ResponseSchema(name="full name", description="full name (string)"),
     ResponseSchema(name="email", description="email (string)"),
@@ -58,12 +59,11 @@ def extract_text_from_upload(uploaded_file) -> str:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
 
-from google import genai
 
 def generate_text_api(prompt: str, api_key: str, max_new_tokens: int = 1000) -> str:
     client = genai.Client(api_key=api_key.strip())
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model=GEMINI_MODEL,
         contents=prompt[:12000],
         config={
             "max_output_tokens": min(int(max_new_tokens), 1024),
@@ -83,7 +83,7 @@ def extract_json_block(text: str):
     return None
 
 
-def parse_cv_from_upload(uploaded_file, hf_token: str, max_new_tokens: int = 1000):
+def parse_cv_from_upload(uploaded_file, api_key: str, max_new_tokens: int = 1000):
     user_input = extract_text_from_upload(uploaded_file)
     prompt = PromptTemplate(
         template=CV_EXTRACTION_TEMPLATE,
@@ -93,7 +93,7 @@ def parse_cv_from_upload(uploaded_file, hf_token: str, max_new_tokens: int = 100
         format_instructions=FORMAT_INSTRUCTIONS,
     )
 
-    raw_response = generate_text_api(prompt, hf_token=hf_token, max_new_tokens=max_new_tokens)
+    raw_response = generate_text_api(prompt, api_key=api_key, max_new_tokens=max_new_tokens)
     json_block = extract_json_block(raw_response)
 
     parsed_data = None
