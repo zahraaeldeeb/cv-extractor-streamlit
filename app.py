@@ -5,16 +5,20 @@ from cv_parser import parse_cv_from_upload
 st.set_page_config(page_title="CV Extractor", layout="wide")
 st.title("CV Parser")
 
-hf_token = st.secrets.get("GEMINI_API_KEY", "")
-if not hf_token:
+gemini_api_key = st.secrets.get("GEMINI_API_KEY", "")
+if not gemini_api_key:
     st.warning("أضيفي GEMINI_API_KEY في Streamlit Secrets عشان الاستخراج يشتغل.")
 
 uploaded_file = st.file_uploader("ارفع ملف CV بصيغة PDF", type=["pdf"])
 max_new_tokens = st.slider("max_new_tokens", 200, 2000, 1000, 100)
 
-if uploaded_file and hf_token and st.button("استخراج البيانات"):
+if uploaded_file and gemini_api_key and st.button("استخراج البيانات"):
     with st.spinner("جاري تحليل الملف..."):
-        result = parse_cv_from_upload(uploaded_file, hf_token=hf_token, max_new_tokens=max_new_tokens)
+        result = parse_cv_from_upload(
+            uploaded_file,
+            api_key=gemini_api_key,
+            max_new_tokens=max_new_tokens,
+        )
 
     if result["parsed_data"] is not None:
         st.success("تم الاستخراج بنجاح")
