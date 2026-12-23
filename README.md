@@ -1,5 +1,7 @@
 # CV Extractor (Streamlit)
 
+https://cv-extractor-app-zahraa.streamlit.app/
+
 A Streamlit app that extracts structured candidate information from PDF resumes using LangChain output schemas and `mistralai/Mistral-Nemo-Instruct-2407`.
 
 ## Project Structure
